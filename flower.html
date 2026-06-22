@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Neon Bloom · 16:9</title>
+    <style>
+        /* ───────────── RESET & 16:9 FIX ───────────── */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #080818;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            user-select: none;
+        }
+
+        /* Force 16:9 container – always fills viewport, keeps ratio */
+        .ratio-box {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: #080818;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        /* ───────────── STARS ───────────── */
+        #stars-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* ───────────── NEON FLOWER ───────────── */
+        .flower-container {
+            position: relative;
+            width: 500px;
+            height: 500px;
+            z-index: 2;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            animation: flowerAppear 2s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+            transform: scale(0);
+            opacity: 0;
+            filter: drop-shadow(0 0 40px rgba(255, 0, 200, 0.3));
+            flex-shrink: 0;
+        }
+
+        @keyframes flowerAppear {
+            0% {
+                transform: scale(0) rotate(-30deg);
+                opacity: 0;
+            }
+            60% {
+                transform: scale(1.15) rotate(5deg);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(1) rotate(0deg);
+                opacity: 1;
+            }
+        }
+
+        .petal {
+            position: absolute;
+            width: 60px;
+            height: 180px;
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            transform-origin: bottom center;
+            left: 50%;
+            bottom: 50%;
+            margin-left: -30px;
+            margin-bottom: 0;
+            will-change: transform;
+            transition: filter 0.3s ease;
+        }
+
+        .petal::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            background: inherit;
+            filter: blur(6px);
+            opacity: 0.5;
+            transform: scale(1.05);
+            z-index: -1;
+        }
+
+        /* 12 petals – each with distinct neon color & glow */
+        .petal:nth-child(1) {
+            background: radial-gradient(ellipse at 50% 80%, #ff2d95, #ff007f);
+            box-shadow: 0 0 30px #ff007f, 0 0 60px #ff007f66;
+            transform: rotate(0deg) translateY(-70px);
+        }
+        .petal:nth-child(2) {
+            background: radial-gradient(ellipse at 50% 80%, #ff6b9d, #ff2d95);
+            box-shadow: 0 0 30px #ff2d95, 0 0 60px #ff2d9566;
+            transform: rotate(30deg) translateY(-70px);
+        }
+        .petal:nth-child(3) {
+            background: radial-gradient(ellipse at 50% 80%, #c084fc, #a855f7);
+            box-shadow: 0 0 30px #a855f7, 0 0 60px #a855f766;
+            transform: rotate(60deg) translateY(-70px);
+        }
+        .petal:nth-child(4) {
+            background: radial-gradient(ellipse at 50% 80%, #60a5fa, #3b82f6);
+            box-shadow: 0 0 30px #3b82f6, 0 0 60px #3b82f666;
+            transform: rotate(90deg) translateY(-70px);
+        }
+        .petal:nth-child(5) {
+            background: radial-gradient(ellipse at 50% 80%, #34d399, #10b981);
+            box-shadow: 0 0 30px #10b981, 0 0 60px #10b98166;
+            transform: rotate(120deg) translateY(-70px);
+        }
+        .petal:nth-child(6) {
+            background: radial-gradient(ellipse at 50% 80%, #fbbf24, #f59e0b);
+            box-shadow: 0 0 30px #f59e0b, 0 0 60px #f59e0b66;
+            transform: rotate(150deg) translateY(-70px);
+        }
+        .petal:nth-child(7) {
+            background: radial-gradient(ellipse at 50% 80%, #fb7185, #f43f5e);
+            box-shadow: 0 0 30px #f43f5e, 0 0 60px #f43f5e66;
+            transform: rotate(180deg) translateY(-70px);
+        }
+        .petal:nth-child(8) {
+            background: radial-gradient(ellipse at 50% 80%, #e879f9, #d946ef);
+            box-shadow: 0 0 30px #d946ef, 0 0 60px #d946ef66;
+            transform: rotate(210deg) translateY(-70px);
+        }
+        .petal:nth-child(9) {
+            background: radial-gradient(ellipse at 50% 80%, #22d3ee, #06b6d4);
+            box-shadow: 0 0 30px #06b6d4, 0 0 60px #06b6d466;
+            transform: rotate(240deg) translateY(-70px);
+        }
+        .petal:nth-child(10) {
+            background: radial-gradient(ellipse at 50% 80%, #a78bfa, #7c3aed);
+            box-shadow: 0 0 30px #7c3aed, 0 0 60px #7c3aed66;
+            transform: rotate(270deg) translateY(-70px);
+        }
+        .petal:nth-child(11) {
+            background: radial-gradient(ellipse at 50% 80%, #f472b6, #ec4899);
+            box-shadow: 0 0 30px #ec4899, 0 0 60px #ec489966;
+            transform: rotate(300deg) translateY(-70px);
+        }
+        .petal:nth-child(12) {
+            background: radial-gradient(ellipse at 50% 80%, #38bdf8, #0ea5e9);
+            box-shadow: 0 0 30px #0ea5e9, 0 0 60px #0ea5e966;
+            transform: rotate(330deg) translateY(-70px);
+        }
+
+        /* Petal glow pulse */
+        .petal {
+            animation: petalGlow 3s ease-in-out infinite alternate;
+        }
+        .petal:nth-child(1) {
+            animation-delay: 0.0s;
+        }
+        .petal:nth-child(2) {
+            animation-delay: 0.25s;
+        }
+        .petal:nth-child(3) {
+            animation-delay: 0.50s;
+        }
+        .petal:nth-child(4) {
+            animation-delay: 0.75s;
+        }
+        .petal:nth-child(5) {
+            animation-delay: 1.0s;
+        }
+        .petal:nth-child(6) {
+            animation-delay: 1.25s;
+        }
+        .petal:nth-child(7) {
+            animation-delay: 1.50s;
+        }
+        .petal:nth-child(8) {
+            animation-delay: 1.75s;
+        }
+        .petal:nth-child(9) {
+            animation-delay: 2.0s;
+        }
+        .petal:nth-child(10) {
+            animation-delay: 2.25s;
+        }
+        .petal:nth-child(11) {
+            animation-delay: 2.50s;
+        }
+        .petal:nth-child(12) {
+            animation-delay: 2.75s;
+        }
+
+        @keyframes petalGlow {
+            0% {
+                filter: brightness(0.8) drop-shadow(0 0 10px currentColor);
+            }
+            100% {
+                filter: brightness(1.3) drop-shadow(0 0 40px currentColor);
+            }
+        }
+
+        /* ─── Flower Center ─── */
+        .flower-center {
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 40% 35%, #fff9c4, #ffd700);
+            box-shadow:
+                0 0 40px #ffd700,
+                0 0 80px #ffd70088,
+                0 0 120px #ffd70044,
+                inset 0 -8px 20px rgba(0, 0, 0, 0.2);
+            z-index: 3;
+            animation: centerPulse 2s ease-in-out infinite alternate;
+        }
+
+        .flower-center::after {
+            content: '✦';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 28px;
+            color: #fff8e1;
+            text-shadow: 0 0 20px #fff, 0 0 40px #ffd700;
+            opacity: 0.8;
+        }
+
+        @keyframes centerPulse {
+            0% {
+                transform: scale(0.95);
+                box-shadow: 0 0 40px #ffd700, 0 0 80px #ffd70088, 0 0 120px #ffd70044;
+            }
+            100% {
+                transform: scale(1.08);
+                box-shadow: 0 0 60px #ffd700, 0 0 120px #ffd700aa, 0 0 180px #ffd70066;
+            }
+        }
+
+        /* ───────────── NEON BUTTON ───────────── */
+        .neon-btn {
+            position: fixed;
+            bottom: 60px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 16px 40px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #fff;
+            background: rgba(255, 255, 255, 0.04);
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            border-radius: 50px;
+            cursor: pointer;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 0 30px rgba(255, 0, 200, 0.15);
+            z-index: 20;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            font-family: inherit;
+            text-transform: uppercase;
+        }
+
+        .neon-btn::before {
+            content: '';
+            position: absolute;
+            inset: -3px;
+            border-radius: 52px;
+            padding: 3px;
+            background: conic-gradient(from 0deg, #ff007f, #a855f7, #3b82f6, #10b981, #f59e0b, #ff007f);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .neon-btn:hover {
+            transform: translateX(-50%) scale(1.06);
+            background: rgba(255, 255, 255, 0.10);
+            border-color: rgba(255, 255, 255, 0.3);
+            box-shadow: 0 0 50px rgba(255, 0, 200, 0.3), 0 0 80px rgba(168, 85, 247, 0.15);
+        }
+
+        .neon-btn:hover::before {
+            opacity: 1;
+        }
+
+        .neon-btn:active {
+            transform: translateX(-50%) scale(0.94);
+        }
+
+        .neon-btn .icon {
+            display: inline-block;
+            margin-right: 10px;
+            animation: iconSpin 4s linear infinite;
+        }
+
+        @keyframes iconSpin {
+            0% {
+                transform: rotate(0deg);
+            }
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* ───────────── FLOATING PARTICLES ───────────── */
+        .particle {
+            position: fixed;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 1;
+            animation: particleFloat linear forwards;
+            opacity: 0;
+            filter: blur(1px);
+        }
+
+        @keyframes particleFloat {
+            0% {
+                transform: translate(0, 0) scale(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translate(var(--dx), var(--dy)) scale(1);
+                opacity: 0;
+            }
+        }
+
+        /* ───────────── NEON MESSAGE POPUPS ───────────── */
+        .neon-msg {
+            position: fixed;
+            padding: 14px 28px;
+            border-radius: 16px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            pointer-events: none;
+            z-index: 15;
+            color: #fff;
+            background: rgba(10, 10, 30, 0.7);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 40px rgba(255, 0, 200, 0.2);
+            animation: msgPop 2.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+            white-space: nowrap;
+            text-shadow: 0 0 20px currentColor;
+        }
+
+        .neon-msg::before {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            border-radius: 18px;
+            padding: 2px;
+            background: linear-gradient(135deg, #ff007f, #a855f7, #3b82f6, #10b981);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            opacity: 0.4;
+        }
+
+        @keyframes msgPop {
+            0% {
+                transform: translate(-50%, -50%) scale(0) rotate(-10deg);
+                opacity: 0;
+            }
+            15% {
+                transform: translate(-50%, -80%) scale(1.1) rotate(2deg);
+                opacity: 1;
+            }
+            25% {
+                transform: translate(-50%, -100%) scale(1) rotate(0deg);
+                opacity: 1;
+            }
+            80% {
+                opacity: 1;
+            }
+            100% {
+                transform: translate(-50%, -180%) scale(0.9) rotate(0deg);
+                opacity: 0;
+            }
+        }
+
+        /* ───────────── NEON BUTTERFLY ───────────── */
+        .neon-butterfly {
+            position: fixed;
+            width: 40px;
+            height: 40px;
+            pointer-events: none;
+            z-index: 3;
+            animation: butterflyFly 5s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+        }
+
+        .nb-wing {
+            position: absolute;
+            width: 18px;
+            height: 24px;
+            border-radius: 50% 50% 0 50%;
+            transform-origin: right bottom;
+            animation: wingFlap 0.15s ease-in-out infinite alternate;
+            box-shadow: 0 0 20px currentColor;
+        }
+
+        .nb-wing.right {
+            left: 22px;
+            border-radius: 50% 50% 50% 0;
+            transform-origin: left bottom;
+            animation-name: wingFlapR;
+        }
+
+        @keyframes wingFlap {
+            0% {
+                transform: rotateY(0deg) scaleX(1);
+            }
+            100% {
+                transform: rotateY(60deg) scaleX(0.6);
+            }
+        }
+        @keyframes wingFlapR {
+            0% {
+                transform: rotateY(0deg) scaleX(1);
+            }
+            100% {
+                transform: rotateY(-60deg) scaleX(0.6);
+            }
+        }
+
+        @keyframes butterflyFly {
+            0% {
+                transform: translate(0, 0) scale(0.3) rotate(0deg);
+                opacity: 0;
+            }
+            8% {
+                opacity: 1;
+            }
+            100% {
+                transform: translate(var(--bx), var(--by)) scale(1.2) rotate(var(--br));
+                opacity: 0;
+            }
+        }
+
+        /* ───────────── BIG REVEAL (TRANSITION) ───────────── */
+        .big-reveal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: radial-gradient(circle at center, #0a0a2a, #020014);
+            z-index: 100;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.8s ease;
+        }
+
+        .big-reveal.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .big-reveal h1 {
+            font-size: clamp(2.6rem, 10vw, 6rem);
+            font-weight: 900;
+            text-align: center;
+            padding: 0 20px;
+            background: linear-gradient(135deg, #ff2d95, #fbbf24, #3b82f6, #a855f7, #ff2d95);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradShift 3s ease-in-out infinite alternate;
+            text-shadow: 0 0 80px rgba(255, 0, 200, 0.3);
+            letter-spacing: 0.02em;
+            line-height: 1.3;
+            filter: drop-shadow(0 0 60px rgba(255, 0, 200, 0.15));
+        }
+
+        .big-reveal .sub-glow {
+            font-size: clamp(1.2rem, 4vw, 2.8rem);
+            font-weight: 300;
+            color: #fff;
+            margin-top: 20px;
+            opacity: 0.7;
+            text-shadow: 0 0 40px rgba(255, 255, 255, 0.1);
+            letter-spacing: 6px;
+            animation: fadePulse 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes gradShift {
+            0% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        @keyframes fadePulse {
+            0% {
+                opacity: 0.4;
+                transform: scale(0.98);
+            }
+            100% {
+                opacity: 0.9;
+                transform: scale(1.02);
+            }
+        }
+
+        /* ───────────── RESPONSIVE 16:9 TWEAKS ───────────── */
+        @media (max-aspect-ratio: 16/9) {
+            .flower-container {
+                transform: scale(0.7);
+            }
+            .flower-container {
+                animation: flowerAppear 2s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .flower-container {
+                width: 320px;
+                height: 320px;
+            }
+            .petal {
+                width: 38px;
+                height: 115px;
+                margin-left: -19px;
+                transform-origin: bottom center;
+            }
+            .petal {
+                transform: rotate(0deg) translateY(-45px) !important;
+            }
+            .petal:nth-child(1) {
+                transform: rotate(0deg) translateY(-45px) !important;
+            }
+            .petal:nth-child(2) {
+                transform: rotate(30deg) translateY(-45px) !important;
+            }
+            .petal:nth-child(3) {
+                transform: rotate(60deg) translateY(-45px) !important;
+            }
+            .petal:nth-child(4) {
+                transform: rotate(90deg) translateY(-45px) !important;
+            }
+            .petal:nth-child(5) {
+                transform: rotate(120deg) translateY(-45px) !important;
+            }
+            .petal:nth-child(6) {
+                transform: rotate(150deg) translateY(-45px) !important;
+            }
+            .petal:nth-child(7) {
+                transform: rotate(180deg) translateY(-45px) !important;
+            }
+            .petal:nth-child(8) {
+                transform: rotate(210deg) translateY(-45px) !important;
+            }
+            .petal:nth-child(9) {
+                transform: rotate(240deg) translateY(-45px) !important;
+            }
+            .petal:nth-child(10) {
+                transform: rotate(270deg) translateY(-45px) !important;
+            }
+            .petal:nth-child(11) {
+                transform: rotate(300deg) translateY(-45px) !important;
+            }
+            .petal:nth-child(12) {
+                transform: rotate(330deg) translateY(-45px) !important;
+            }
+            .flower-center {
+                width: 50px;
+                height: 50px;
+            }
+            .flower-center::after {
+                font-size: 18px;
+            }
+            .neon-btn {
+                padding: 12px 24px;
+                font-size: 0.95rem;
+                bottom: 30px;
+            }
+            .neon-msg {
+                font-size: 0.85rem;
+                padding: 10px 18px;
+                white-space: normal;
+                max-width: 80vw;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .flower-container {
+                width: 240px;
+                height: 240px;
+            }
+            .petal {
+                width: 28px;
+                height: 86px;
+                margin-left: -14px;
+            }
+            .petal {
+                transform: rotate(0deg) translateY(-34px) !important;
+            }
+            .petal:nth-child(1) {
+                transform: rotate(0deg) translateY(-34px) !important;
+            }
+            .petal:nth-child(2) {
+                transform: rotate(30deg) translateY(-34px) !important;
+            }
+            .petal:nth-child(3) {
+                transform: rotate(60deg) translateY(-34px) !important;
+            }
+            .petal:nth-child(4) {
+                transform: rotate(90deg) translateY(-34px) !important;
+            }
+            .petal:nth-child(5) {
+                transform: rotate(120deg) translateY(-34px) !important;
+            }
+            .petal:nth-child(6) {
+                transform: rotate(150deg) translateY(-34px) !important;
+            }
+            .petal:nth-child(7) {
+                transform: rotate(180deg) translateY(-34px) !important;
+            }
+            .petal:nth-child(8) {
+                transform: rotate(210deg) translateY(-34px) !important;
+            }
+            .petal:nth-child(9) {
+                transform: rotate(240deg) translateY(-34px) !important;
+            }
+            .petal:nth-child(10) {
+                transform: rotate(270deg) translateY(-34px) !important;
+            }
+            .petal:nth-child(11) {
+                transform: rotate(300deg) translateY(-34px) !important;
+            }
+            .petal:nth-child(12) {
+                transform: rotate(330deg) translateY(-34px) !important;
+            }
+            .flower-center {
+                width: 38px;
+                height: 38px;
+            }
+            .flower-center::after {
+                font-size: 14px;
+            }
+            .big-reveal h1 {
+                font-size: clamp(2rem, 12vw, 3.2rem);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ─── 16:9 WRAPPER ─── -->
+    <div class="ratio-box" id="appContainer">
+
+        <!-- STARS -->
+        <canvas id="stars-canvas"></canvas>
+
+        <!-- NEON FLOWER -->
+        <div class="flower-container" id="flowerContainer">
+            <div class="petal"></div>
+            <div class="petal"></div>
+            <div class="petal"></div>
+            <div class="petal"></div>
+            <div class="petal"></div>
+            <div class="petal"></div>
+            <div class="petal"></div>
+            <div class="petal"></div>
+            <div class="petal"></div>
+            <div class="petal"></div>
+            <div class="petal"></div>
+            <div class="petal"></div>
+            <div class="flower-center"></div>
+        </div>
+
+        <!-- BUTTON -->
+        <button class="neon-btn" id="magicBtn">
+            <span class="icon">✦</span> Bloom Magic
+        </button>
+
+        <!-- BIG REVEAL (hidden initially) -->
+        <div class="big-reveal" id="bigReveal">
+            <h1>YOU ARE THE ONLY ONE<br />WHO CAN DO IT!!</h1>
+            <div class="sub-glow">MY DEAR DINA BELL ❤️</div>
+        </div>
+    </div>
+
+    <script>
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        //  1.  STARS
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        (function initStars() {
+            const canvas = document.getElementById('stars-canvas');
+            const ctx = canvas.getContext('2d');
+            let w, h;
+            const stars = [];
+
+            function resize() {
+                w = canvas.width = window.innerWidth;
+                h = canvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', resize);
+            resize();
+
+            const COUNT = 200;
+            for (let i = 0; i < COUNT; i++) {
+                stars.push({
+                    x: Math.random() * w,
+                    y: Math.random() * h,
+                    r: Math.random() * 1.8 + 0.5,
+                    a: Math.random() * 0.6 + 0.2,
+                    speed: 0.003 + Math.random() * 0.008,
+                    phase: Math.random() * Math.PI * 2,
+                });
+            }
+
+            function draw() {
+                ctx.clearRect(0, 0, w, h);
+                const time = performance.now() * 0.001;
+                for (const s of stars) {
+                    const alpha = s.a * (0.6 + 0.4 * Math.sin(time * s.speed * 10 + s.phase));
+                    ctx.beginPath();
+                    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+                    ctx.fill();
+                    if (s.r > 1.2) {
+                        ctx.shadowColor = `rgba(200, 200, 255, ${alpha * 0.3})`;
+                        ctx.shadowBlur = 12;
+                        ctx.fill();
+                        ctx.shadowBlur = 0;
+                    }
+                }
+                requestAnimationFrame(draw);
+            }
+            draw();
+        })();
+
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        //  2.  NEON MESSAGES
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        const messages = [
+            "✨ You're pure magic",
+            "💖 Radiate your light",
+            "🌟 You are luminous",
+            "🌸 Bloom where you are",
+            "💫 Absolutely stellar",
+            "🌈 Color the world",
+            "🔥 You're on fire",
+            "🌙 Dream big tonight",
+            "⭐ You're a star",
+            "💜 So wonderfully you",
+            "✨ Keep shining bright",
+            "🌺 Extraordinary soul",
+        ];
+
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        //  3.  PARTICLES
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        function spawnParticles(count = 16) {
+            const colors = [
+                '#ff007f', '#a855f7', '#3b82f6', '#10b981',
+                '#f59e0b', '#ec4899', '#06b6d4', '#d946ef'
+            ];
+            for (let i = 0; i < count; i++) {
+                const el = document.createElement('div');
+                el.className = 'particle';
+                const size = 4 + Math.random() * 10;
+                const cx = window.innerWidth / 2 + (Math.random() - 0.5) * 300;
+                const cy = window.innerHeight / 2 + (Math.random() - 0.5) * 300;
+                const dx = (Math.random() - 0.5) * 700;
+                const dy = (Math.random() - 0.5) * 700 - 200;
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                Object.assign(el.style, {
+                    left: cx + 'px',
+                    top: cy + 'px',
+                    width: size + 'px',
+                    height: size + 'px',
+                    background: `radial-gradient(circle, ${color}, transparent)`,
+                    boxShadow: `0 0 ${size * 2}px ${color}`,
+                    '--dx': dx + 'px',
+                    '--dy': dy + 'px',
+                    animationDuration: (2 + Math.random() * 2) + 's',
+                    animationDelay: (Math.random() * 0.3) + 's',
+                });
+                document.body.appendChild(el);
+                setTimeout(() => el.remove(), 4500);
+            }
+        }
+
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        //  4.  BUTTERFLY
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        function spawnButterfly() {
+            const el = document.createElement('div');
+            el.className = 'neon-butterfly';
+
+            const startX = Math.random() * window.innerWidth * 0.6 + window.innerWidth * 0.2;
+            const startY = window.innerHeight - 80 + Math.random() * 60;
+            const bx = (Math.random() - 0.5) * 500;
+            const by = -(200 + Math.random() * 400);
+            const br = (Math.random() - 0.5) * 60;
+
+            el.style.left = startX + 'px';
+            el.style.top = startY + 'px';
+            el.style.setProperty('--bx', bx + 'px');
+            el.style.setProperty('--by', by + 'px');
+            el.style.setProperty('--br', br + 'deg');
+
+            const colors = ['#ff2d95', '#a855f7', '#3b82f6', '#10b981', '#f59e0b', '#ec4899'];
+            const c1 = colors[Math.floor(Math.random() * colors.length)];
+            const c2 = colors[Math.floor(Math.random() * colors.length)];
+
+            const w1 = document.createElement('div');
+            w1.className = 'nb-wing left';
+            w1.style.background = `radial-gradient(ellipse at 50% 80%, ${c1}, ${c2})`;
+            w1.style.color = c1;
+
+            const w2 = document.createElement('div');
+            w2.className = 'nb-wing right';
+            w2.style.background = `radial-gradient(ellipse at 50% 80%, ${c2}, ${c1})`;
+            w2.style.color = c2;
+
+            el.appendChild(w1);
+            el.appendChild(w2);
+            document.body.appendChild(el);
+
+            setTimeout(() => el.remove(), 5500);
+        }
+
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        //  5.  NEON MESSAGE POPUP
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        function spawnMessage() {
+            const el = document.createElement('div');
+            el.className = 'neon-msg';
+            const msg = messages[Math.floor(Math.random() * messages.length)];
+            el.textContent = msg;
+
+            const pad = 120;
+            const x = Math.random() * (window.innerWidth - pad * 2) + pad;
+            const y = Math.random() * (window.innerHeight - pad * 2) + pad;
+            el.style.left = x + 'px';
+            el.style.top = y + 'px';
+
+            const colors = ['#ff007f', '#a855f7', '#3b82f6', '#10b981', '#f59e0b', '#ec4899', '#06b6d4'];
+            const accent = colors[Math.floor(Math.random() * colors.length)];
+            el.style.color = accent;
+            el.style.borderColor = accent + '44';
+            el.style.boxShadow = `0 0 40px ${accent}22, 0 0 80px ${accent}11`;
+
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), 3000);
+        }
+
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        //  6.  BIG REVEAL LOGIC (after 5 clicks)
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        let clickCount = 0;
+        const CLICK_THRESHOLD = 5;
+        const revealEl = document.getElementById('bigReveal');
+        const btn = document.getElementById('magicBtn');
+        const flowerContainer = document.getElementById('flowerContainer');
+
+        function triggerBigReveal() {
+            // Hide flower and button with fade
+            flowerContainer.style.transition = 'opacity 0.8s ease, transform 0.8s ease';
+            flowerContainer.style.opacity = '0';
+            flowerContainer.style.transform = 'scale(0.5)';
+
+            btn.style.transition = 'opacity 0.6s ease';
+            btn.style.opacity = '0';
+            btn.style.pointerEvents = 'none';
+
+            // Show reveal after brief delay
+            setTimeout(() => {
+                revealEl.classList.add('active');
+
+                // Burst of particles & butterflies for celebration
+                for (let i = 0; i < 6; i++) {
+                    setTimeout(() => {
+                        spawnParticles(30);
+                        spawnButterfly();
+                        spawnMessage();
+                    }, i * 400);
+                }
+                // extra sparkle
+                setTimeout(() => spawnParticles(50), 1000);
+                setTimeout(() => spawnParticles(40), 1800);
+            }, 700);
+        }
+
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        //  7.  MAIN CLICK HANDLER
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        btn.addEventListener('click', () => {
+            clickCount++;
+
+            // Normal effects
+            spawnParticles(22);
+            spawnButterfly();
+            spawnMessage();
+            setTimeout(() => spawnParticles(10), 200);
+
+            // button feedback
+            btn.style.transform = 'translateX(-50%) scale(0.94)';
+            setTimeout(() => {
+                btn.style.transform = 'translateX(-50%) scale(1)';
+            }, 150);
+
+            // Check if threshold reached
+            if (clickCount >= CLICK_THRESHOLD) {
+                triggerBigReveal();
+            }
+        });
+
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        //  8.  AUTO SPARKLE on load
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                spawnParticles(30);
+                spawnButterfly();
+                spawnMessage();
+            }, 800);
+            setTimeout(() => {
+                spawnParticles(16);
+                spawnButterfly();
+            }, 2000);
+        });
+
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        //  9.  RESIZE (no-op, but keeps 16:9)
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        window.addEventListener('resize', () => {});
+
+        console.log('🌺 Neon Bloom · 16:9 · Click 5 times for the big reveal!');
+    </script>
+
+</body>
+</html>
